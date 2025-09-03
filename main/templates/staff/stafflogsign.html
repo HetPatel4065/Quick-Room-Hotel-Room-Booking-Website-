@@ -1,0 +1,140 @@
+{% extends 'basic.html' %}
+
+{% block title %}Staff{% endblock title %}
+
+{% block body %}
+
+<style>
+    /* Tabs styling */
+    .nav-tabs .nav-link {
+        background-color: white;
+        color: black;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+    }
+
+    .nav-tabs .nav-link.active,
+    .nav-tabs .nav-link:hover {
+        background-color: white !important;
+        color: black !important;
+        font-weight: bold;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Button hover effect */
+    .btn-primary {
+        border-radius: 50px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+        background-color: white !important;
+        color: black !important;
+        border: 1px solid #007bff !important;
+    }
+
+    /* Centering the content */
+    .card-body {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    form {
+        max-width: 400px;
+        margin: 0 auto;
+    }
+
+    /* Greeting style inside form */
+    .form-greeting {
+        text-align: center;
+        font-size: 1.4rem;
+        font-weight: bold;
+        color: #007bff;
+        margin-bottom: 20px;
+    }
+</style>
+
+<div class="container py-5">
+    <section>
+        <div class="card w-50 mx-auto shadow-lg">
+            <div class="card-title bg-light">
+                <div class="container mt-3 mx-auto">
+
+                    <!-- Nav tabs -->
+                    <ul class="nav nav-tabs justify-content-center w-100">
+
+                        <li class="nav-item">
+                            <a class="nav-link active" data-toggle="tab" href="#loginTab" style="width:158px">Login</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#signupTab" style="width:158px">Signup</a>
+                        </li>
+
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card-body">
+
+                <!-- Tab panes -->
+                <div class="tab-content w-100">
+
+                    <!-- Login Tab -->
+                    <div id="loginTab" class="container tab-pane active">
+                        <form action="/staff/login" method="post">
+                            {% csrf_token %}
+                            
+                            <div class="form-greeting">Welcome to Staff Page</div>
+
+                            <p class="text-center text-dark mb-4"><strong>Staff Login Form</strong></p>
+
+                            <div class="form-group">
+                                <label for="username">Username:</label>
+                                <input type="text" class="form-control rounded-pill" id="username" placeholder="Username" name="username" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="password">Password:</label>
+                                <input type="password" class="form-control rounded-pill" id="password" placeholder="Password" name="password" required>
+                            </div>
+                            <div class="form-group form-check">
+                                <input class="form-check-input" type="checkbox" name="remember" id="remember">
+                                <label class="form-check-label" for="remember">Remember me</label>
+                            </div>
+                            <button type="submit" class="btn btn-primary rounded-pill mt-3 d-block mx-auto px-5">Login</button>
+                        </form>
+                    </div>
+
+                    <!-- Signup Tab -->
+                    <div id="signupTab" class="container tab-pane fade">
+                        <form action="/staff/signup" method="post">
+                            {% csrf_token %}
+                            
+                            <div class="form-greeting">Welcome to Staff Page</div>
+
+                            <p class="text-center text-dark mb-4"><strong>Staff Signup Form</strong></p>
+
+                            <div class="form-group">
+                                <label for="username_signup">Username:</label>
+                                <input type="text" class="form-control rounded-pill" id="username_signup" placeholder="Username" name="username" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="password1">Password:</label>
+                                <input type="password" class="form-control rounded-pill" id="password1" placeholder="Password" name="password1" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="password2">Confirm Password:</label>
+                                <input type="password" class="form-control rounded-pill" id="password2" placeholder="Confirm Password" name="password2" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary rounded-pill mt-3 d-block mx-auto px-5">Sign Up</button>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+{% endblock body %}

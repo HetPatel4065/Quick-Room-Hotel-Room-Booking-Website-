@@ -1,0 +1,73 @@
+{% extends 'basic.html' %}
+{% block title %}About | Quick Room{% endblock title %}
+
+{% block body %}
+<section class="about-section py-5">
+    <div class="container bg-white p-4 rounded shadow-sm">
+        <h1 class="text-center mb-4" style="color: #007bff;">
+            <i class="fas fa-hotel"></i> About <span style="color: #28a745;">Quick Room</span>
+        </h1>
+
+        <p class="text-center text-muted mb-5">
+            <strong>Quick Room</strong> is a fast and mobile-friendly platform for booking rooms with ease and flexibility.
+        </p>
+
+        <div class="row">
+            <!-- Why Quick Room -->
+            <div class="col-md-6 mb-4">
+                <h4 class="text-success mb-3"><i class="fas fa-lightbulb"></i> Why Quick Room?</h4>
+                <ul class="ps-3">
+                    <li>Instant room booking with live availability</li>
+                    <li>Separate dashboards for Users and Staff</li>
+                    <li>Easy booking and cancellation management</li>
+                    <li>Admin control over pricing and room availability</li>
+                </ul>
+            </div>
+
+            <!-- Tech Stack -->
+            <div class="col-md-6 mb-4">
+                <h4 class="text-info mb-3"><i class="fas fa-cogs"></i> Tech Stack</h4>
+                <ul class="ps-3">
+                    <li><strong>Frontend:</strong> HTML, CSS, Bootstrap</li>
+                    <li><strong>Backend:</strong> Python, Django</li>
+                    <li><strong>Database:</strong> SQLite</li>
+                    <li><strong>Auth:</strong> Django's built-in system</li>
+                    <li><strong>Deploy:</strong> Localhost, Heroku, PythonAnywhere</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="/" class="btn btn-primary px-4 py-2 rounded-pill">
+                <i class="fas fa-home"></i> Go Home
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Light Inline CSS -->
+<style>
+    .about-section {
+        background: #f8f9fa;
+        min-height: 100vh;
+    }
+
+    h1, h4 {
+        font-weight: 600;
+    }
+
+    ul {
+        list-style-type: disc;
+        color: #555;
+    }
+
+    .btn-primary {
+        background-color: #007bff;
+        border: none;
+    }
+
+    .btn-primary:hover {
+        background-color: #0056b3;
+    }
+</style>
+{% endblock body %}

@@ -1,0 +1,420 @@
+{% extends 'basic.html' %}
+{% load static %}
+
+{% block title %}Quick Room | Book Your Stay{% endblock title %}
+
+{% block body %}
+
+<!-- Hero Section -->
+<section class="py-5" style="background: linear-gradient(135deg, #eff6ff, #e9fdf7);">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-7 mb-4 mb-md-0">
+                <h1 class="display-4 text-dark mb-3">Find your perfect stay with Quick Room</h1>
+                <p class="lead text-muted mb-4">Curated rooms, transparent prices, instant booking. Designed for comfort and convenience.</p>
+                <ul class="list-unstyled text-muted">
+                    <li class="mb-2"><i class="fas fa-check-circle text-success mr-2"></i> Verified properties and real photos</li>
+                    <li class="mb-2"><i class="fas fa-check-circle text-success mr-2"></i> Flexible dates and instant confirmation</li>
+                    <li class="mb-2"><i class="fas fa-check-circle text-success mr-2"></i> Secure login for users and staff</li>
+                </ul>
+            </div>
+            <div class="col-md-5 text-center">
+                <img src="{% static 'premium.jpg' %}" alt="Hotel Room" class="img-fluid rounded shadow-sm" style="max-height: 320px; object-fit: cover;">
+            </div>
+        </div>
+    </div>
+ </section>
+
+<!-- Booking Form Section -->
+<section class="search-section py-5">
+    <div class="container">
+        <div class="text-center mb-4">
+            <h2 class="text-primary display-4 mb-2"><i class="fas fa-bed"></i> Book Your Stay</h2>
+            <p class="text-muted lead">Discover the best rooms at the best prices</p>
+        </div>
+
+        <form method="POST" class="p-5 shadow-lg bg-white rounded-4" data-loading novalidate>
+            {% csrf_token %}
+            <div class="form-row">
+                <div class="form-group col-md-4">
+                    <label><i class="fas fa-map-marker-alt"></i> Location</label>
+                    <select class="form-control rounded-pill shadow-sm" name="search_location" required>
+                        <option disabled selected>Select Location</option>
+                        {% for each_location, each_hotel_id in all_location %}
+                        <option value="{{ each_hotel_id }}">{{ each_location }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group col-md-2">
+                    <label><i class="fas fa-calendar-alt"></i> Check-In</label>
+                    <input type="date" id="cin" name="cin" class="form-control rounded-pill shadow-sm" min="{{ todays_date }}"
+                        max="{{ max_date }}" value="{{ todays_date }}" required>
+                </div>
+
+                <div class="form-group col-md-2">
+                    <label><i class="fas fa-calendar-check"></i> Check-Out</label>
+                    <input type="date" id="cout" name="cout" class="form-control rounded-pill shadow-sm" min="{{ tommorow }}"
+                        max="{{ max_date }}" value="{{ tommorow }}" required>
+                </div>
+
+                <div class="form-group col-md-2">
+                    <label><i class="fas fa-users"></i> Persons</label>
+                    <input type="number" name="capacity" class="form-control rounded-pill shadow-sm"
+                        placeholder="No. of persons" min="1" max="12" required>
+                </div>
+
+                <div class="form-group col-md-2">
+                    <label><i class="fas fa-door-open"></i> Room Type</label>
+                    <select class="form-control rounded-pill shadow-sm" name="room_type">
+                        <option value="" selected>Any</option>
+                        <option value="1">Premium</option>
+                        <option value="2">Deluxe</option>
+                        <option value="3">Basic</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row align-items-end">
+                <div class="form-group col-md-4">
+                    <label><i class="fas fa-tags"></i> Max Price</label>
+                    <div class="d-flex align-items-center">
+                        <input type="range" id="priceRange" name="max_price" class="custom-range flex-grow-1" min="500" max="10000" step="100" value="5000">
+                        <span class="badge badge-pill badge-info ml-3" id="priceBadge">₹5000</span>
+                    </div>
+                </div>
+                <div class="form-group col-md-4">
+                    <label><i class="fas fa-sort"></i> Sort</label>
+                    <select class="form-control rounded-pill shadow-sm" name="sort_by">
+                        <option value="price_asc">Price: Low to High</option>
+                        <option value="price_desc">Price: High to Low</option>
+                        <option value="capacity_desc">Capacity: High to Low</option>
+                    </select>
+                </div>
+                <div class="form-group col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-gradient-primary btn-block rounded-pill shadow js-submit">
+                        <span class="spinner-border spinner-border-sm mr-2 d-none js-spinner" role="status" aria-hidden="true"></span>
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        {% if rooms %}
+        <div class="alert alert-success text-center mt-4"><i class="fas fa-check-circle"></i> Rooms Available</div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Available Rooms Section -->
+{% if rooms %}
+<section class="container my-5">
+    <h3 class="text-center text-success mb-5 display-5"><i class="fas fa-hotel"></i> Available Rooms</h3>
+
+    <div class="row">
+        {% for r in rooms %}
+        <div class="col-md-4 mb-4">
+            <div class="card border-0 shadow-lg h-100 room-card">
+                <!-- <img src="{% static 'images/room_default.jpg' %}" class="card-img-top rounded-top"
+                    alt="{{ r.get_room_type_display }} room"> -->
+
+                <div class="card-body">
+                    <h5 class="card-title text-primary">{{ r.get_room_type_display }}</h5>
+                    {% if r.photo %}
+                    <img src="{{ r.photo.url }}" width="300" height="200" class="img-fluid rounded mb-3">
+                    {% else %}
+                    <p>No Image Available</p>
+                    {% endif %}
+                    <p><i class="fas fa-map-marker-alt text-muted"></i> {{ r.hotel.location }}</p>
+                    <p><i class="fas fa-users text-muted"></i> {{ r.capacity }} Persons</p>
+                    <p><i class="fas fa-tag text-muted"></i> <strong>₹{{ r.price }}/Night</strong></p>
+                    <a href="/user/book-room?roomid={{ r.id }}" class="btn btn-warning btn-block rounded-pill"><i
+                            class="fas fa-calendar-plus"></i> Book Now</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- Features Section -->
+<section class="py-5" style="background: #ffffff;">
+    <div class="container">
+        <h3 class="text-center text-dark mb-5 display-5"><i class="fas fa-star text-warning"></i> What you get</h3>
+        <div class="row text-center">
+            <div class="col-md-4 mb-4">
+                <div class="p-4 h-100 border rounded shadow-sm">
+                    <i class="fas fa-bolt fa-2x text-primary mb-3"></i>
+                    <h5 class="mb-2">Instant Booking</h5>
+                    <p class="text-muted mb-0">Real-time availability and fast confirmations.</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="p-4 h-100 border rounded shadow-sm">
+                    <i class="fas fa-shield-alt fa-2x text-success mb-3"></i>
+                    <h5 class="mb-2">Secure & Reliable</h5>
+                    <p class="text-muted mb-0">Safe authentication and role-based access.</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="p-4 h-100 border rounded shadow-sm">
+                    <i class="fas fa-tags fa-2x text-info mb-3"></i>
+                    <h5 class="mb-2">Great Value</h5>
+                    <p class="text-muted mb-0">Compare room types and pick your budget.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+ </section>
+
+<!-- Testimonials Section -->
+<section class="py-5" style="background: #f8fafc;">
+    <div class="container">
+        <h3 class="text-center text-dark mb-5 display-5"><i class="fas fa-comment-dots"></i> Guests love us</h3>
+        <div id="testimonials" class="carousel slide" data-ride="carousel">
+            <div class="carousel-inner">
+                <div class="carousel-item active">
+                    <div class="row justify-content-center">
+                        <div class="col-md-8">
+                            <div class="p-4 bg-white rounded shadow-sm">
+                                <p class="mb-2">“Smooth booking, accurate photos, and friendly staff panel.”</p>
+                                <small class="text-muted">— Priya, Premium Room</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="carousel-item">
+                    <div class="row justify-content-center">
+                        <div class="col-md-8">
+                            <div class="p-4 bg-white rounded shadow-sm">
+                                <p class="mb-2">“Great value for a short business trip. Booking took seconds.”</p>
+                                <small class="text-muted">— Arjun, Deluxe Room</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="carousel-item">
+                    <div class="row justify-content-center">
+                        <div class="col-md-8">
+                            <div class="p-4 bg-white rounded shadow-sm">
+                                <p class="mb-2">“Clean UI and helpful filters. Found a room under my budget.”</p>
+                                <small class="text-muted">— Meera, Budget Room</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <a class="carousel-control-prev" href="#testimonials" role="button" data-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="sr-only">Previous</span>
+            </a>
+            <a class="carousel-control-next" href="#testimonials" role="button" data-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="sr-only">Next</span>
+            </a>
+        </div>
+    </div>
+ </section>
+
+<!-- FAQ Section -->
+<section class="py-5">
+    <div class="container">
+        <h3 class="text-center text-dark mb-4 display-5"><i class="fas fa-question-circle"></i> Frequently Asked Questions</h3>
+        <div id="faq" class="accordion fancy-faq">
+            <div class="card faq-card shadow-sm border-0">
+                <div class="card-header faq-header" id="q1">
+                    <button class="btn faq-btn" data-toggle="collapse" data-target="#a1" aria-expanded="true" aria-controls="a1">
+                        <span class="faq-icon bg-primary text-white">1</span>
+                        <span class="faq-text">How do I know rooms are available?</span>
+                        <span class="faq-chevron"><i class="fas fa-chevron-down"></i></span>
+                    </button>
+                </div>
+                <div id="a1" class="collapse show" aria-labelledby="q1" data-parent="#faq">
+                    <div class="card-body">
+                        Use the search form to pick dates and guests. We only show rooms without overlapping bookings.
+                    </div>
+                </div>
+            </div>
+            <div class="card faq-card shadow-sm border-0">
+                <div class="card-header faq-header" id="q2">
+                    <button class="btn faq-btn collapsed" data-toggle="collapse" data-target="#a2" aria-expanded="false" aria-controls="a2">
+                        <span class="faq-icon bg-success text-white">2</span>
+                        <span class="faq-text">Can I book without signing in?</span>
+                        <span class="faq-chevron"><i class="fas fa-chevron-down"></i></span>
+                    </button>
+                </div>
+                <div id="a2" class="collapse" aria-labelledby="q2" data-parent="#faq">
+                    <div class="card-body">
+                        You’ll need to sign in for a secure, personalized booking experience and to view your bookings.
+                    </div>
+                </div>
+            </div>
+            <div class="card faq-card shadow-sm border-0">
+                <div class="card-header faq-header" id="q3">
+                    <button class="btn faq-btn collapsed" data-toggle="collapse" data-target="#a3" aria-expanded="false" aria-controls="a3">
+                        <span class="faq-icon bg-info text-white">3</span>
+                        <span class="faq-text">What room types are available?</span>
+                        <span class="faq-chevron"><i class="fas fa-chevron-down"></i></span>
+                    </button>
+                </div>
+                <div id="a3" class="collapse" aria-labelledby="q3" data-parent="#faq">
+                    <div class="card-body">
+                        We offer Premium, Deluxe, and Basic rooms with photos, capacity, and pricing shown.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+ </section>
+<!-- Room Types Section -->
+<section class="bg-white py-5">
+    <div class="container">
+        <h3 class="text-center text-dark mb-5 display-5"><i class="fas fa-bed"></i> Room Types</h3>
+
+        <div class="row">
+            <!-- Budget Room -->
+            <div class="col-md-4 mb-4">
+                <div class="card border-0 shadow-lg room-card">
+                    <!-- <img src="{% static 'images/budget.jpg' %}" alt="Budget Room" class="img-fluid rounded-top"> -->
+                    <div class="card-body text-center">
+                        <h5 class="card-title text-info">Budget Room</h5>
+                        <p class="text-muted">₹1500 / Night</p>
+                        <p>Size: 90 ft² | Max: 3 Persons</p>
+                        <p>Services: WiFi, TV, Bathroom</p>
+                        <p>View: Sea View</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Premium Room -->
+            <div class="col-md-4 mb-4">
+                <div class="card border-0 shadow-lg room-card">
+                    <!-- <img src="{% static 'images/premium.jpg' %}" alt="Premium Room" class="img-fluid rounded-top"> -->
+                    <div class="card-body text-center">
+                        <h5 class="card-title text-info">Premium Room</h5>
+                        <p class="text-muted">₹3000 / Night</p>
+                        <p>Size: 1300 ft² | Max: 4 Persons</p>
+                        <p>Services: WiFi, TV, AC, Jacuzzi</p>
+                        <p>View: City View</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Deluxe Room -->
+            <div class="col-md-4 mb-4">
+                <div class="card border-0 shadow-lg room-card">
+                    <!-- <img src="{% static 'images/deluxe.jpg' %}" alt="Deluxe Room" class="img-fluid rounded-top"> -->
+                    <div class="card-body text-center">
+                        <h5 class="card-title text-info">Deluxe Room</h5>
+                        <p class="text-muted">₹5000 / Night</p>
+                        <p>Size: 170 ft² | Max: 5 Persons</p>
+                        <p>Services: WiFi, TV, AC, Mini Bar</p>
+                        <p>View: Sea & City View</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<style>
+    .room-card {
+        transition: transform 0.3s, box-shadow 0.3s;
+        border-radius: 20px;
+    }
+
+    .room-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-gradient-primary {
+        background: linear-gradient(45deg, #007bff, #00c6ff);
+        color: white;
+        border: none;
+    }
+
+    .btn-gradient-primary:hover {
+        background: linear-gradient(45deg, #0056b3, #009acb);
+    }
+
+    .custom-range {
+        width: 100%;
+    }
+
+    .search-section {
+        border-radius: 20px;
+        background: linear-gradient(180deg, #ffffff, #f8fbff);
+    }
+
+    /* Fancy FAQ Styles */
+    .fancy-faq .faq-card { border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
+    .fancy-faq .faq-header { background: #ffffff; }
+    .fancy-faq .faq-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; background: transparent; border: 0; padding: 16px 18px; text-align: left; }
+    .fancy-faq .faq-text { flex: 1; margin-left: 12px; color: #111827; font-weight: 600; }
+    .fancy-faq .faq-icon { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+    .fancy-faq .faq-chevron { transition: transform .25s ease; color: #6b7280; }
+    .fancy-faq .collapse.show ~ .faq-chevron i { transform: rotate(180deg); }
+    .fancy-faq .card-body { background: #f9fafb; }
+</style>
+
+{% block js %}
+<script>
+    (function() {
+        var cin = document.getElementById('cin');
+        var cout = document.getElementById('cout');
+        var price = document.getElementById('priceRange');
+        var priceBadge = document.getElementById('priceBadge');
+        if (!cin || !cout) return;
+
+        function toDate(val){
+            var d = new Date(val);
+            return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        }
+
+        function format(d){
+            var m = (d.getMonth() + 1).toString().padStart(2, '0');
+            var day = d.getDate().toString().padStart(2, '0');
+            return d.getFullYear() + '-' + m + '-' + day;
+        }
+
+        function adjustCheckoutMin(){
+            var cinVal = cin.value;
+            if (!cinVal) return;
+            var nextDay = toDate(cinVal);
+            nextDay.setDate(nextDay.getDate() + 1);
+            var minStr = format(nextDay);
+            cout.min = minStr;
+            if (!cout.value || toDate(cout.value) <= toDate(cinVal)) {
+                cout.value = minStr;
+            }
+        }
+
+        cin.addEventListener('change', adjustCheckoutMin);
+        // Initialize on load
+        adjustCheckoutMin();
+
+        if (price && priceBadge){
+            function updatePrice() {
+                priceBadge.textContent = '₹' + price.value;
+            }
+            price.addEventListener('input', updatePrice);
+            updatePrice();
+        }
+
+        // Rotate chevrons on collapse
+        $('#faq').on('show.bs.collapse', function(e){
+            var btn = $(e.target).prev('.faq-header').find('.faq-chevron i');
+            btn.css('transform','rotate(180deg)');
+        });
+        $('#faq').on('hide.bs.collapse', function(e){
+            var btn = $(e.target).prev('.faq-header').find('.faq-chevron i');
+            btn.css('transform','rotate(0deg)');
+        });
+    })();
+</script>
+{% endblock js %}
+
+{% endblock body %}

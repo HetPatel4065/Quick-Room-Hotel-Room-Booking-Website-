@@ -1,0 +1,412 @@
+{% extends 'basic.html' %} {% block title %} Staff panel {% endblock title %} {% block css %}
+<style>
+    .progress {
+        width: 150px;
+        height: 150px;
+        background: none;
+        position: relative;
+    }
+
+    .progress::after {
+        content: "";
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        border: 6px solid #eee;
+        position: absolute;
+        top: 0;
+        left: 0;
+    }
+
+    .progress>span {
+        width: 50%;
+        height: 100%;
+        overflow: hidden;
+        position: absolute;
+        top: 0;
+        z-index: 1;
+    }
+
+    .progress .progress-left {
+        left: 0;
+    }
+
+    .progress .progress-bar {
+        width: 100%;
+        height: 100%;
+        background: none;
+        border-width: 6px;
+        border-style: solid;
+        position: absolute;
+        top: 0;
+    }
+
+    .progress .progress-left .progress-bar {
+        left: 100%;
+        border-top-right-radius: 80px;
+        border-bottom-right-radius: 80px;
+        border-left: 0;
+        -webkit-transform-origin: center left;
+        transform-origin: center left;
+    }
+
+    .progress .progress-right {
+        right: 0;
+    }
+
+    .progress .progress-right .progress-bar {
+        left: -100%;
+        border-top-left-radius: 80px;
+        border-bottom-left-radius: 80px;
+        border-right: 0;
+        -webkit-transform-origin: center right;
+        transform-origin: center right;
+    }
+
+    .progress .progress-value {
+        position: absolute;
+        top: 0;
+        left: 0;
+    }
+
+    body {
+        min-height: 100vh;
+    }
+
+    .rounded-lg {
+        border-radius: 1rem;
+    }
+
+    .text-gray {
+        color: #aaa;
+    }
+
+    div.h4 {
+        line-height: 1rem;
+    }
+
+    /* Eye-catching tweaks */
+    .kpi-card { transition: transform .2s ease, box-shadow .2s ease; }
+    .kpi-card:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0,0,0,.08) !important; }
+    .progress .progress-bar { box-shadow: 0 0 0 2px rgba(13,110,253,.12) inset; }
+    .legend-dot { width:10px; height:10px; border-radius:50%; display:inline-block; margin-right:6px; }
+    .legend { gap:12px; }
+    .sticky-tools { position: sticky; top: 0; z-index: 10; background: #f6f9fc; padding: 10px 0; }
+    .filter-btns .btn { border-radius: 50px; }
+    .status-available { background: rgba(25,135,84,.08); }
+    .status-unavailable { background: rgba(220,53,69,.06); }
+    .table thead th { position: sticky; top: 60px; background: #fff; z-index: 5; }
+    /* Remove any lines/borders in room status table */
+    .table thead th, .table tbody td { border: 0 !important; }
+    .table { border-collapse: separate; border-spacing: 0 4px; }
+    .badge { text-decoration: none; }
+</style>
+{% endblock css %} {% block body %}
+
+<section class="my-5 ">
+    {%load app_tags%}
+    <div class="mb-4 p-4 rounded shadow-sm" style="background: linear-gradient(135deg,#e9f2ff,#e9fff5);">
+        <h2 class="text-center mb-1" style="color:#0d6efd;">
+            <i class="fas fa-chart-pie"></i> Room Stats
+        </h2>
+        <p class="text-center text-muted mb-0"><small>Last updated: <span class="js-updated-at">now</span></small></p>
+    </div>
+    <div class="container-fluid px-5 py-4">
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <div class="d-flex align-items-center p-4 bg-white rounded shadow-sm">
+                    <div class="mr-3">
+                        <span class="badge badge-primary p-3"><i class="fas fa-hotel"></i></span>
+                    </div>
+                    <div>
+                        <div class="text-muted small">Total Rooms</div>
+                        <div class="h3 m-0 js-total-val">{{ total_rooms }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="d-flex align-items-center p-4 bg-white rounded shadow-sm">
+                    <div class="mr-3">
+                        <span class="badge badge-warning p-3"><i class="fas fa-calendar-check"></i></span>
+                    </div>
+                    <div>
+                        <div class="text-muted small">Reserved Rooms</div>
+                        <div class="h3 m-0 js-reserved-val">{{ reserved }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="d-flex align-items-center p-4 bg-white rounded shadow-sm">
+                    <div class="mr-3">
+                        <span class="badge badge-success p-3"><i class="fas fa-door-open"></i></span>
+                    </div>
+                    <div>
+                        <div class="text-muted small">Available Rooms</div>
+                        <div class="h3 m-0 js-available-val">{{ available }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!--Room Stats section ends here-->
+<h2 class="text-center pb-2">Rooms Details</h2>
+
+<div class="container-fluid sticky-tools">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="legend d-flex align-items-center text-muted">
+            <span><span class="legend-dot" style="background:#198754"></span>Available</span>
+            <span><span class="legend-dot" style="background:#dc3545"></span>Not Available</span>
+        </div>
+        <div class="d-flex align-items-center">
+            <div class="input-group mr-2" style="max-width: 260px;">
+                <div class="input-group-prepend">
+                  <span class="input-group-text" id="search-addon"><i class="fas fa-search"></i></span>
+                </div>
+                <input type="text" class="form-control" id="room-search" placeholder="Search rooms..." aria-label="Search" aria-describedby="search-addon">
+            </div>
+            <div class="filter-btns btn-group" role="group" aria-label="Filter">
+                <button type="button" class="btn btn-sm btn-outline-secondary js-filter active" data-filter="all">All</button>
+                <button type="button" class="btn btn-sm btn-outline-success js-filter" data-filter="1">Available</button>
+                <button type="button" class="btn btn-sm btn-outline-danger js-filter" data-filter="2">Not Available</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<Button class="btn-group btn-primary" data-toggle="modal" data-target="#newroom">Add New Room</Button>
+
+<Button class="btn-group btn-primary " data-toggle="modal" data-target="#newlocation">Add New Location</Button>
+
+<table class="table table-hover table-borderless shadow-sm bg-white rounded  ">
+    <thead>
+        <th>Room Number</th>
+        <th>Type</th>
+        <th>Status</th>
+        <th>Price</th>
+        <th>Capacity</th>
+        <th>Size</th>
+        <th colspan="2">Actions</th>
+    </thead>
+    {% if rooms %} {% for each_room in rooms %}
+    <tr data-status="{{each_room.status}}" class="{% if each_room.status == '1' %}status-available{% else %}status-unavailable{% endif %}">
+        <td>{{each_room.roomnumber}}</td>
+        <td>{{each_room.get_room_type_display}}</td>
+        <td>
+            <span class="badge {% if each_room.status == '1' %}badge-success{% else %}badge-danger{% endif %} js-room-status" data-room-id="{{each_room.id}}">{{each_room.get_status_display}}</span>
+        </td>
+        <td>{{each_room.price}}</td>
+        <td>{{each_room.capacity}}</td>
+        <td>{{each_room.size}}</td>
+        <td colspan="2">
+            <a href="/staff/panel/edit-room?roomid={{each_room.id}}"><Button class="btn btn-danger">Edit</Button></a>
+            <a href="/staff/panel/view-room?roomid={{each_room.id}}"><Button class="btn btn-primary">View</Button></a>
+        </td>
+    </tr>
+    {% endfor %} {% endif %}
+</table>
+<div class="modal" id="newlocation">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Add New Location</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="container">
+                    <div class="row">
+                        <div class="col mx-auto">
+                            <form action="/staff/panel/add-new-location" method="POST">
+                                {% csrf_token %}
+                                <div class="form-group">
+                                    <label for="Owner">Owner:</label>
+                                    <input type="text" class="form-control " id="new_owner" name="new_owner">
+                                </div>
+                                <div class="form-group">
+                                    <label for="city">City:</label>
+                                    <input type="text" class="form-control " id="new_city" name="new_city">
+                                </div>
+                                <div class="form-group">
+                                    <label for="">State:</label>
+                                    <input type="text" class="form-control " id="new_state" name="new_state">
+                                </div>
+                                <div class="form-group">
+                                    <label for="country">Country:</label>
+                                    <input type="text" class="form-control " id="new_country" name="new_country">
+                                </div>
+                                <button type="submit" class="btn btn-primary">Add Location</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="newroom">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h4 class="modal-title">Add New Room</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+
+            <div class="modal-body">
+                <div class="container">
+
+                    <div class="row">
+                        <div class="col mx-auto">
+
+                            <form action="/staff/panel/add-new-room" method="POST">
+                                {% csrf_token %}
+
+                                <div class="form-group">
+                                    <label for="email">Room Type:</label>
+                                    <select class="form-control" name="roomtype" id="roomtype">
+
+                                        <option value="1">Premium</option>
+                                        <option value="2">Deluxe</option>
+                                        <option value="3">Basic</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="pwd">Capacity:</label>
+                                    <input type="number" class="form-control " id="capacity" name="capacity">
+                                </div>
+                                <div class="form-group">
+                                    <label for="pwd">Price:</label>
+                                    <input type="mumber" class="form-control " id="price" name="price">
+                                </div>
+                                <div class="form-group">
+                                    <label for="pwd">Size:</label>
+                                    <input type="number" class="form-control " id="size" name="size">
+                                </div>
+                                <div class="form-group">
+                                    <label for="pwd">Status:</label>
+                                    <select class="form-control" name="status" id="roomstatus">
+
+                                        <option value="1">Available</option>
+                                        <option value="2">Not Available</option>
+
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="pwd">Location:</label>
+                                    <select class="form-control" name="hotel" id="hotel">
+                                        {% for each_location,eachid in location%}
+                                        <option value={{eachid}}>{{each_location}}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Add Room</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock body %} {% block js %}
+<script>
+    $(function () {
+        $(".progress").each(function () {
+            var value = $(this).attr('data-value');
+            var left = $(this).find('.progress-left .progress-bar');
+            var right = $(this).find('.progress-right .progress-bar');
+
+            if (value > 0) {
+                if (value <= 50) {
+                    right.css('transform', 'rotate(' + percentageToDegrees(value) + 'deg)')
+                } else {
+                    right.css('transform', 'rotate(180deg)')
+                    left.css('transform', 'rotate(' + percentageToDegrees(value - 50) + 'deg)')
+                }
+            }
+        })
+
+        function percentageToDegrees(percentage) {
+            return percentage / 100 * 360
+        }
+
+        // Live polling for room stats
+        function updateCircular($el, value){
+            var left = $el.find('.progress-left .progress-bar');
+            var right = $el.find('.progress-right .progress-bar');
+            if (value > 0){
+                if (value <= 50){
+                    right.css('transform', 'rotate(' + (value/100*360) + 'deg)')
+                    left.css('transform', 'rotate(0deg)')
+                } else {
+                    right.css('transform', 'rotate(180deg)')
+                    left.css('transform', 'rotate(' + ((value-50)/100*360) + 'deg)')
+                }
+            } else {
+                left.css('transform', 'rotate(0deg)')
+                right.css('transform', 'rotate(0deg)')
+            }
+        }
+
+        function refreshStats(){
+            $.getJSON('/staff/api/room-stats', function(data){
+                var totals = data.totals;
+                var total = totals.total || 1;
+                // Update totals
+                $('.js-total-val').text(totals.total);
+                $('.js-available-val').text(totals.available);
+                $('.js-reserved-val').text(totals.reserved);
+
+                // Update room statuses in table
+                if (data.rooms){
+                    var map = { '1': 'available', '2': 'not available' };
+                    $('.js-room-status').each(function(){
+                        var $el = $(this);
+                        var id = $el.data('room-id');
+                        var found = data.rooms.find(function(r){ return r.id === id; });
+                        if (found){
+                            var text = map[found.status] || found.status;
+                            $el.text(text);
+                            // update badge color
+                            $el.removeClass('badge-success badge-danger');
+                            if (found.status === '1') { $el.addClass('badge-success'); }
+                            else { $el.addClass('badge-danger'); }
+                        }
+                    });
+                }
+
+                // last updated
+                var ts = new Date();
+                var pad = function(n){ return n<10? '0'+n : n; };
+                var stamp = ts.getFullYear() + '-' + pad(ts.getMonth()+1) + '-' + pad(ts.getDate()) + ' ' + pad(ts.getHours()) + ':' + pad(ts.getMinutes()) + ':' + pad(ts.getSeconds());
+                $('.js-updated-at').text(stamp);
+            });
+        }
+
+        // poll every 5 seconds
+        setInterval(refreshStats, 5000);
+
+        // Simple client-side filter
+        $(document).on('click', '.js-filter', function(){
+            var f = $(this).data('filter');
+            $('.js-filter').removeClass('active');
+            $(this).addClass('active');
+            $('table tbody tr').each(function(){
+                var s = $(this).data('status');
+                if (f === 'all' || f == s){ $(this).show(); } else { $(this).hide(); }
+            });
+        });
+
+        // Search filter by room number/type
+        $(document).on('input', '#room-search', function(){
+            var q = $(this).val().toLowerCase();
+            $('table tbody tr').each(function(){
+                var text = $(this).text().toLowerCase();
+                $(this).toggle(text.indexOf(q) > -1);
+            });
+        });
+    });
+</script>
+{% endblock js %}
